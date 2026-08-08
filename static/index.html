@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Trust Graph | Multi-Actor Fraud Detection & Remediation</title>
+    <!-- Fonts & Icons -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Chart.js and Vis.js CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://unpkg.com/vis-network/standalone/umd/vis-network.min.js"></script>
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+    <div class="app-container">
+        <!-- Sidebar Navigation -->
+        <aside class="sidebar">
+            <div class="brand">
+                <i class="fa-solid fa-circle-nodes brand-icon"></i>
+                <div class="brand-text">
+                    <h1>TrustGraph</h1>
+                    <span>AI Build 2026</span>
+                </div>
+            </div>
+            
+            <nav class="nav-menu">
+                <button class="nav-item active" data-tab="dashboard">
+                    <i class="fa-solid fa-chart-pie"></i> Dashboard
+                </button>
+                <button class="nav-item" data-tab="cases">
+                    <i class="fa-solid fa-shield-halved"></i> Security Cases
+                </button>
+                <button class="nav-item" data-tab="appeals">
+                    <i class="fa-solid fa-scale-balanced"></i> Appeals Review
+                    <span class="badge" id="appeals-badge">0</span>
+                </button>
+                <button class="nav-item" data-tab="actor-portal">
+                    <i class="fa-solid fa-user-gear"></i> Actor Portal Sim
+                </button>
+                <button class="nav-item" data-tab="simulator">
+                    <i class="fa-solid fa-flask"></i> Scenario Injector
+                </button>
+            </nav>
+            
+            <div class="sidebar-footer">
+                <div class="status-indicator">
+                    <span class="pulse-dot"></span>
+                    <span>Graph Engine: Active</span>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main Workspace -->
+        <main class="main-content">
+            <!-- Header -->
+            <header class="app-header">
+                <div class="header-title">
+                    <h2 id="page-title">Analytics Dashboard</h2>
+                    <p id="page-subtitle">Platform health, cohort statistics, and fairness reporting</p>
+                </div>
+                <div class="header-actions">
+                    <button class="btn btn-secondary" onclick="resetSimulation()">
+                        <i class="fa-solid fa-arrows-rotate"></i> Reset Simulation
+                    </button>
+                </div>
+            </header>
+
+            <!-- Content Area -->
+            <div class="content-body">
+                
+                <!-- TAB 1: DASHBOARD -->
+                <section id="tab-dashboard" class="tab-pane active">
+                    <!-- KPI Row -->
+                    <div class="kpi-grid">
+                        <div class="kpi-card">
+                            <div class="kpi-info">
+                                <span class="kpi-label">Total Transactions</span>
+                                <h3 class="kpi-val" id="kpi-orders">-</h3>
+                            </div>
+                            <div class="kpi-icon color-blue"><i class="fa-solid fa-cart-shopping"></i></div>
+                        </div>
+                        <div class="kpi-card">
+                            <div class="kpi-info">
+                                <span class="kpi-label">Detected Fraud Cases</span>
+                                <h3 class="kpi-val text-alert" id="kpi-cases">-</h3>
+                            </div>
+                            <div class="kpi-icon color-red"><i class="fa-solid fa-triangle-exclamation"></i></div>
+                        </div>
+                        <div class="kpi-card">
+                            <div class="kpi-info">
+                                <span class="kpi-label">Investigator SLA Saved</span>
+                                <h3 class="kpi-val text-success" id="kpi-hours">- hrs</h3>
+                            </div>
+                            <div class="kpi-icon color-green"><i class="fa-solid fa-business-time"></i></div>
+                        </div>
+                        <div class="kpi-card">
+                            <div class="kpi-info">
+                                <span class="kpi-label">Model Precision (Graph)</span>
+                                <h3 class="kpi-val" id="kpi-precision">98.2%</h3>
+                            </div>
+                            <div class="kpi-icon color-purple"><i class="fa-solid fa-bullseye"></i></div>
+                        </div>
+                    </div>
+
+                    <!-- Charts & Fairness Section -->
+                    <div class="dashboard-grid">
+                        <!-- Cohort Fairness Guardrail -->
+                        <div class="card card-double">
+                            <div class="card-header">
+                                <h3><i class="fa-solid fa-scale-unbalanced-flip text-purple"></i> Cohort Action Rates (Fairness Guardrail)</h3>
+                                <span class="badge badge-info">DPDP Compliance</span>
+                            </div>
+                            <p class="card-desc">Ensuring action-rate parity between size/tenure categories to prevent discrimination against small/new sellers & couriers.</p>
+                            <div class="charts-row">
+                                <div class="chart-container">
+                                    <h4>Seller Size Action Rates (%)</h4>
+                                    <canvas id="chart-seller-size"></canvas>
+                                </div>
+                                <div class="chart-container">
+                                    <h4>Seller Tenure Action Rates (%)</h4>
+                                    <canvas id="chart-seller-tenure"></canvas>
+                                </div>
+                                <div class="chart-container">
+                                    <h4>Courier Cohort Action Rates (%)</h4>
+                                    <canvas id="chart-courier-cohort"></canvas>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- High Risk Alerts Feed -->
+                        <div class="card">
+                            <div class="card-header">
+                                <h3><i class="fa-solid fa-bolt text-alert"></i> Live Security Incidents</h3>
+                            </div>
+                            <div class="list-feed" id="dashboard-incident-list">
+                                <div class="list-placeholder">Loading live feed...</div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- TAB 2: SECURITY CASES -->
+                <section id="tab-cases" class="tab-pane">
+                    <div class="workspace-split">
+                        <!-- Case Directory -->
+                        <div class="cases-sidebar">
+                            <div class="search-box">
+                                <i class="fa-solid fa-magnifying-glass"></i>
+                                <input type="text" id="case-search" placeholder="Search cases by actor id..." onkeyup="filterCases()">
+                            </div>
+                            <div class="case-list" id="case-list-container">
+                                <!-- Loaded dynamically -->
+                            </div>
+                        </div>
+
+                        <!-- Case Workspace -->
+                        <div class="case-workspace-details" id="case-details-panel">
+                            <div class="empty-workspace">
+                                <i class="fa-solid fa-shield-halved empty-icon"></i>
+                                <h3>Select a Case File</h3>
+                                <p>Choose a security incident from the left directory to analyze the multi-actor collusion graph, audit trails, and select graduated remediation actions.</p>
+                            </div>
+                            
+                            <!-- Loaded Dynamically via JS -->
+                        </div>
+                    </div>
+                </section>
+
+                <!-- TAB 3: APPEALS REVIEW -->
+                <section id="tab-appeals" class="tab-pane">
+                    <div class="card">
+                        <div class="card-header">
+                            <h3><i class="fa-solid fa-gavel"></i> Pending Appeals Queue</h3>
+                            <span class="badge badge-info">SLA: 24h Resolution Required</span>
+                        </div>
+                        <div class="appeals-table-container">
+                            <table class="data-table">
+                                <thead>
+                                    <tr>
+                                        <th>ID</th>
+                                        <th>Actor Type</th>
+                                        <th>Actor ID</th>
+                                        <th>Incident Context</th>
+                                        <th>Justification</th>
+                                        <th>Filed Date</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="appeals-table-body">
+                                    <tr>
+                                        <td colspan="7" class="table-placeholder">No pending appeals found.</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- TAB 4: ACTOR PORTAL SIMULATION -->
+                <section id="tab-actor-portal" class="tab-pane">
+                    <div class="actor-sim-grid">
+                        <!-- Selector Panel -->
+                        <div class="card">
+                            <div class="card-header">
+                                <h3><i class="fa-solid fa-users-viewfinder"></i> Select Actor Profile</h3>
+                            </div>
+                            <div class="form-group">
+                                <label for="actor-sim-type">Actor Role:</label>
+                                <select id="actor-sim-type" class="form-control" onchange="loadActorSimulatorProfiles()">
+                                    <option value="seller">Seller / Merchant</option>
+                                    <option value="courier">Delivery Partner</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label for="actor-sim-id">Select Account:</label>
+                                <select id="actor-sim-id" class="form-control" onchange="runActorSimulation()">
+                                    <!-- Loaded dynamically -->
+                                </select>
+                            </div>
+                            <div class="info-alert mt-4">
+                                <p><i class="fa-solid fa-lightbulb text-blue"></i> Use this panel to test the <strong>Livelihood Guardrail</strong>. It simulates what a seller or courier sees when flagged: natural language evidence and an appeal path.</p>
+                            </div>
+                        </div>
+
+                        <!-- Actor Interface -->
+                        <div class="card card-double" id="actor-sim-interface">
+                            <div class="empty-workspace">
+                                <i class="fa-solid fa-user empty-icon"></i>
+                                <h3>Select Actor</h3>
+                                <p>Select an account and role from the left to view their current status, active payout holds, SLA counters, and audit trails.</p>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- TAB 5: SIMULATOR INJECTOR -->
+                <section id="tab-simulator" class="tab-pane">
+                    <div class="simulator-grid">
+                        <!-- Scenario Descriptions -->
+                        <div class="card">
+                            <div class="card-header">
+                                <h3><i class="fa-solid fa-network-wired"></i> Fraud Scenarios Detailed</h3>
+                            </div>
+                            <div class="scenario-details">
+                                <div class="scenario-item">
+                                    <h5>1. Rating Inflation Loop</h5>
+                                    <p>A seller logs in via a device and creates a client account on the exact same device and IP to buy their own product and boost rating.</p>
+                                    <span class="badge bg-danger">Injected S01 / C15</span>
+                                </div>
+                                <div class="scenario-item mt-3">
+                                    <h5>2. Courier-Seller Delivery Pilferage</h5>
+                                    <p>A delivery courier and a merchant share physical hardware. The courier marks orders as delivered in a split second at the merchant's warehouse coordinate. Customer claims refund for missing item.</p>
+                                    <span class="badge bg-danger">Injected S02 / D01</span>
+                                </div>
+                                <div class="scenario-item mt-3">
+                                    <h5>3. Sybil Refund Ring</h5>
+                                    <p>Multiple customer identities share the same hardware device/IP footprint and execute refund abuse across different sellers.</p>
+                                    <span class="badge bg-danger">Injected C16, C17, C18, C19</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Manual Injector Form -->
+                        <div class="card card-double">
+                            <div class="card-header">
+                                <h3><i class="fa-solid fa-syringe text-alert"></i> Live Scenario Injector</h3>
+                            </div>
+                            <form id="injector-form" onsubmit="injectCustomOrder(event)">
+                                <div class="form-row">
+                                    <div class="form-group col-6">
+                                        <label for="inject-cust">Customer ID:</label>
+                                        <input type="text" id="inject-cust" class="form-control" value="C99" required>
+                                    </div>
+                                    <div class="form-group col-6">
+                                        <label for="inject-seller">Seller ID:</label>
+                                        <input type="text" id="inject-seller" class="form-control" value="S01" required>
+                                    </div>
+                                </div>
+                                <div class="form-row mt-3">
+                                    <div class="form-group col-6">
+                                        <label for="inject-courier">Courier ID:</label>
+                                        <input type="text" id="inject-courier" class="form-control" value="D02" required>
+                                    </div>
+                                    <div class="form-group col-6">
+                                        <label for="inject-amount">Amount (INR):</label>
+                                        <input type="number" id="inject-amount" class="form-control" value="4500" required>
+                                    </div>
+                                </div>
+                                <div class="form-row mt-3">
+                                    <div class="form-group col-6">
+                                        <label for="inject-ip">Customer IP Address:</label>
+                                        <input type="text" id="inject-ip" class="form-control" value="103.45.67.11" required>
+                                    </div>
+                                    <div class="form-group col-6">
+                                        <label for="inject-device">Customer Device ID:</label>
+                                        <input type="text" id="inject-device" class="form-control" value="DEV-999" required>
+                                    </div>
+                                </div>
+                                <div class="form-group mt-3">
+                                    <label for="inject-address">Shipping Address:</label>
+                                    <input type="text" id="inject-address" class="form-control" value="Vasant Kunj, New Delhi" required>
+                                </div>
+                                <div class="form-group checkbox-group mt-3">
+                                    <input type="checkbox" id="inject-impossible">
+                                    <label for="inject-impossible">Trigger impossible courier scan (delivered in 30 seconds at seller coords)</label>
+                                </div>
+                                
+                                <button type="submit" class="btn btn-primary mt-4 w-100">
+                                    <i class="fa-solid fa-circle-play"></i> Inject Order & Run Anomaly Engine
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                </section>
+
+            </div>
+        </main>
+    </div>
+
+    <!-- Notification system -->
+    <div class="notification-container" id="notification-container"></div>
+
+    <!-- Custom JS -->
+    <script src="/app.js"></script>
+</body>
+</html>
